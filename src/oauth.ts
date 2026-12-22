@@ -10,11 +10,9 @@ function allowedRedirect(value: unknown): boolean {
   if (typeof value !== "string") return false;
   try {
     const u = new URL(value);
-    return u.origin === "https://chatgpt.com" && !u.username && !u.password && !u.search && !u.hash
-      && (u.pathname === "/connector_platform_oauth_redirect" || /^\/connector\/oauth\/[A-Za-z0-9_-]+$/.test(u.pathname));
+    return u.origin === "https://oauth-redirect.googleusercontent.com" && u.pathname.startsWith("/r/");
   } catch { return false; }
 }
-
 async function authorize(request: Request, env: Env, oauth: OAuthHelpers): Promise<Response> {
   if (request.method === "GET") {
     const clientId = new URL(request.url).searchParams.get("client_id") ?? "";
