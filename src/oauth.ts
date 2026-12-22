@@ -53,7 +53,7 @@ async function authorize(request: Request, env: Env, oauth: OAuthHelpers): Promi
     approved.headers.set("Location", redirectTo);
     return new Response(null, { status: 302, headers: approved.headers });
   } catch (error) {
-    if (error instanceof AuthorizationError) return json({ error: "consent_expired_or_invalid" }, 400);
+    if (error instanceof AuthorizationError) return json({ error: error.message || "consent_expired_or_invalid" }, 400);
     throw error;
   }
 }
