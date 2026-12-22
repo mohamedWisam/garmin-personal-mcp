@@ -16,9 +16,6 @@ function allowedRedirect(value: unknown): boolean {
 async function authorize(request: Request, env: Env, oauth: OAuthHelpers): Promise<Response> {
   if (request.method === "GET") {
     const clientId = new URL(request.url).searchParams.get("client_id") ?? "";
-    if (clientId.includes(":") && !/^https:\/\/chatgpt\.com\/oauth\/(?:[A-Za-z0-9_-]+\/)?client\.json$/.test(clientId)) {
-      return json({ error: "unsupported_client" }, 400);
-    }
     try {
       const parsed = await oauth.parseAuthRequest(request);
       if (!allowedRedirect(parsed.redirectUri) || !parsed.codeChallenge || parsed.codeChallengeMethod !== "S256"
