@@ -36,7 +36,7 @@ export function deploymentConfig(base, env) {
 }
 
 export function deploymentSecrets(env) {
-  const key = required(env, "GARMIN_PERSONAL_API_KEY", /^GCDC_[A-Za-z0-9._-]{32,}$/);
+  const key = required(env, "GARMIN_PERSONAL_API_KEY", /^GCDC_\S{32,}$/);
   const owner = required(env, "OWNER_LOGIN_KEY", /^[A-Za-z0-9_-]{32,256}$/);
   if (key === owner) throw new Error("Garmin Key and owner passphrase must be independent.");
   const secrets = { GARMIN_PERSONAL_API_KEY: key, OWNER_LOGIN_KEY: owner };
