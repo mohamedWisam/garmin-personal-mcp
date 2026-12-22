@@ -25,6 +25,7 @@ async function authorize(request: Request, env: Env, oauth: OAuthHelpers): Promi
       parsed.scope = Array.from(new Set([READ_SCOPE, ...parsed.scope]));
       const details = await oauth.describeConsent(parsed);
       const consent = await oauth.beginConsent(parsed);
+      await env.OAUTH_KV.put(`c:${consent.handle}`, JSON.stringify(parsed), { expirationTtl: 600 });
       consent.headers.set("Content-Type", "text/html; charset=utf-8");
       return new Response(consentPage(details, consent.handle), { headers: consent.headers });
     } catch (error) {
@@ -46,7 +47,9 @@ async function authorize(request: Request, env: Env, oauth: OAuthHelpers): Promi
     if (form.get("decision") !== "approve" || !await equalSecret(String(form.get("owner_key") ?? ""), env.OWNER_LOGIN_KEY)) {
       return new Response(errorPage("授权口令不正确。请检查个人授权口令后重试。"), { status: 401, headers: { "Content-Type": "text/html; charset=utf-8" } });
     }
-    const approved = await oauth.approveConsent(request, handle);
+      const saved = await env.OAUTH_KV.get(`c:${handle}`);
+      const approved = saved ? { request: JSON.parse(saved), headers: new Headers() } : await oauth.approveConsent(request, handle);
+      if (saved) await env.OAUTH_KV.delete(`c:${handle}`);
     const { redirectTo } = await oauth.completeAuthorization({ request: approved.request,
       userId: "owner", metadata: {}, scope: approved.request.scope, props: { userId: "owner", authVersion: env.AUTH_VERSION },
     });
