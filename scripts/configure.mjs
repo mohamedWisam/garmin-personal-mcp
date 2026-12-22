@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 function required(env, name, pattern) {
-  const value = env[name];
+  const value = env[name]?.trim();
   if (!value || !pattern.test(value)) throw new Error(`Missing or invalid ${name}. See docs/DEPLOY.md.`);
   return value;
 }
