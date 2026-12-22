@@ -21,7 +21,7 @@ export function deploymentConfig(base, env) {
   if (origin.hostname.endsWith(".workers.dev") && origin.hostname.split(".")[0] !== name) {
     throw new Error("WORKER_NAME must match PUBLIC_ORIGIN's workers.dev hostname.");
   }
-  const region = env.GARMIN_REGION || "cn";
+  const region = "global";
   const authVersion = env.AUTH_VERSION || "1";
   const staticToken = env.ENABLE_STATIC_TOKEN || "false";
   if (!["cn", "global"].includes(region)) throw new Error("GARMIN_REGION must be cn or global.");
