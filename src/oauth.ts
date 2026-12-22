@@ -53,8 +53,7 @@ async function authorize(request: Request, env: Env, oauth: OAuthHelpers): Promi
     const { redirectTo } = await oauth.completeAuthorization({ request: approved.request,
       userId: "owner", metadata: {}, scope: approved.request.scope, props: { userId: "owner", authVersion: env.AUTH_VERSION },
     });
-    approved.headers.set("Location", redirectTo);
-    return new Response(null, { status: 302, headers: approved.headers });
+    return new Response(`<meta http-equiv="refresh" content="0;url=${redirectTo}"><body style="background:#0b1f16;color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>تمت الموافقة!</h2><a href="${redirectTo}" style="display:inline-block;margin-top:20px;padding:16px 28px;background:#22c55e;color:#000;border-radius:12px;font-weight:bold;text-decoration:none">اضغط هنا للرجوع إلى كلود</a></body>`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
   } catch (error) {
     if (error instanceof AuthorizationError) return json({ error: error.message || "consent_expired_or_invalid" }, 400);
     throw error;
