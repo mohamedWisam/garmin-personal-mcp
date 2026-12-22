@@ -10,7 +10,7 @@ function allowedRedirect(value: unknown): boolean {
   if (typeof value !== "string") return false;
   try {
     const u = new URL(value);
-    return u.origin === "https://oauth-redirect.googleusercontent.com" && u.pathname.startsWith("/r/");
+    return u.origin === "https://chatgpt.com" || u.origin.endsWith(".googleusercontent.com") || u.origin.endsWith(".google.com");
   } catch { return false; }
 }
 async function authorize(request: Request, env: Env, oauth: OAuthHelpers): Promise<Response> {
